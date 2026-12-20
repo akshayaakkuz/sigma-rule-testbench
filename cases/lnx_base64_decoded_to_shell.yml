@@ -1,0 +1,13 @@
+rule: b345ec7d-f212-46ad-a01d-9d94c743ec46
+match:
+  - name: echo, decode, run
+    event: {Image: /bin/sh, CommandLine: 'sh -c "echo aWQgPiAvdG1wL3g= | base64 -d | sh"', User: www-data}
+  - name: long option and bash
+    event: {Image: /usr/bin/bash, CommandLine: 'bash -c "cat /tmp/.p | base64 --decode |bash"', User: app}
+no_match:
+  - name: decode to a file
+    event: {Image: /usr/bin/base64, CommandLine: 'base64 -d cert.b64', User: alice}
+  - name: decode then inspect, no shell
+    event: {Image: /bin/sh, CommandLine: 'sh -c "base64 -d token.b64 | jq ."', User: alice}
+  - name: encode, not decode
+    event: {Image: /bin/sh, CommandLine: 'sh -c "cat report.pdf | base64 | sh-safe-mailer"', User: alice}

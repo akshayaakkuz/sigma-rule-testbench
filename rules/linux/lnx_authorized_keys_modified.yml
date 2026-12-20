@@ -1,0 +1,32 @@
+title: SSH authorized_keys Modified From the Command Line
+id: 8aeac00b-010b-4e58-b598-8cda0473f69c
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects a command that writes to an SSH authorized_keys file by redirection, tee
+  or an in-place edit. Adding a key gives password-less access that survives a
+  password change.
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_file:
+    CommandLine|contains: authorized_keys
+  selection_write:
+    - CommandLine|contains:
+        - '>>'
+        - 'tee '
+        - 'sed -i'
+    - CommandLine|re: '[^>]>\s*\S*authorized_keys'
+  filter_tools:
+    Image|endswith:
+      - /ssh-copy-id
+      - /sshd
+  condition: selection_file and selection_write and not filter_tools
+falsepositives:
+  - Configuration management and administrators adding keys by hand
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1098.004

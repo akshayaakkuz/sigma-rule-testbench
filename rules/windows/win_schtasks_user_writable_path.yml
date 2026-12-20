@@ -1,0 +1,30 @@
+title: Scheduled Task Created to Run From a User-Writable Folder
+id: 6b1e3d97-85de-4d27-80da-ec4b17deb06d
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects schtasks.exe creating a task whose action points into AppData, Temp,
+  Public or ProgramData, where an unprivileged process can drop a payload.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    Image|endswith: '\schtasks.exe'
+  selection_create:
+    CommandLine|contains: '/create'
+  selection_path:
+    CommandLine|contains:
+      - '\AppData\'
+      - '\Temp\'
+      - '\Users\Public\'
+      - '\ProgramData\'
+  condition: all of selection_*
+falsepositives:
+  - Per-user software updaters that install into AppData
+level: medium
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005

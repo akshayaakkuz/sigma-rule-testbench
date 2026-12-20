@@ -1,0 +1,29 @@
+title: Download Piped Directly Into a Shell
+id: b04cb98a-a6b2-4936-9eb0-b3c60d207f24
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects curl or wget output piped straight into a shell interpreter, which runs
+  remote code without it ever being written to disk for inspection.
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    CommandLine|contains:
+      - 'curl '
+      - 'wget '
+  selection_pipe:
+    CommandLine|re: '\|\s*(sudo\s+)?(ba|z|da)?sh\b'
+  filter_decode:
+    CommandLine|contains: base64
+  condition: selection_tool and selection_pipe and not filter_decode
+falsepositives:
+  - Vendor install one-liners run by administrators
+level: medium
+tags:
+  - attack.command_and_control
+  - attack.execution
+  - attack.t1105
+  - attack.t1059.004

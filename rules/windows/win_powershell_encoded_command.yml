@@ -1,0 +1,27 @@
+title: PowerShell Started With an Encoded Command
+id: 0cb6c649-c26c-4b73-a883-e172c2f4ff37
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects PowerShell launched with -EncodedCommand (or one of its accepted
+  abbreviations) followed by a long Base64 string.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_encoded:
+    CommandLine|re: '(?i)\s-(e|ec|en|enc|enco|encodedcommand)\s+[A-Za-z0-9+/=]{40,}'
+  condition: selection_image and selection_encoded
+falsepositives:
+  - Management agents and installers that pass scripts as encoded commands
+level: medium
+tags:
+  - attack.execution
+  - attack.defense_evasion
+  - attack.t1059.001
+  - attack.t1027

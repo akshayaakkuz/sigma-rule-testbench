@@ -1,0 +1,13 @@
+rule: 28fbded4-a355-42ba-ba2d-9f6c128cbb0b
+match:
+  - name: comsvcs MiniDump
+    event: {Image: 'C:\Windows\System32\rundll32.exe', CommandLine: 'rundll32.exe C:\Windows\System32\comsvcs.dll, MiniDump 624 C:\Windows\Temp\l.dmp full', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: procdump on lsass
+    event: {Image: 'C:\Tools\procdump64.exe', CommandLine: 'procdump64.exe -accepteula -ma lsass.exe C:\Windows\Temp\out.dmp', ParentImage: 'C:\Windows\System32\cmd.exe'}
+no_match:
+  - name: rundll32 opening a control panel applet
+    event: {Image: 'C:\Windows\System32\rundll32.exe', CommandLine: 'rundll32.exe shell32.dll,Control_RunDLL timedate.cpl', ParentImage: 'C:\Windows\explorer.exe'}
+  - name: procdump on an application
+    event: {Image: 'C:\Tools\procdump.exe', CommandLine: 'procdump.exe -ma w3wp.exe C:\Dumps\w3wp.dmp', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: lsass itself starting
+    event: {Image: 'C:\Windows\System32\lsass.exe', CommandLine: 'C:\Windows\system32\lsass.exe', ParentImage: 'C:\Windows\System32\wininit.exe'}

@@ -1,0 +1,30 @@
+title: Certutil Used to Download a File
+id: 3607b954-211b-495b-ac68-eeb39733037e
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects certutil.exe being used with -urlcache or -verifyctl and a URL. Certutil
+  is a signed Windows binary, so attackers use it to fetch tools.
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    Image|endswith: '\certutil.exe'
+  selection_flag:
+    CommandLine|contains:
+      - urlcache
+      - verifyctl
+  selection_url:
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+      - 'ftp://'
+  condition: all of them
+falsepositives:
+  - Rare administrative scripts that fetch certificates this way
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1105

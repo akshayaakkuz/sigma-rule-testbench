@@ -1,0 +1,13 @@
+rule: 6b1e3d97-85de-4d27-80da-ec4b17deb06d
+match:
+  - name: task running from AppData
+    event: {Image: 'C:\Windows\System32\schtasks.exe', CommandLine: 'schtasks /Create /SC ONLOGON /TN Updater /TR C:\Users\bob\AppData\Roaming\upd.exe', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: task running from Public
+    event: {Image: 'C:\Windows\System32\schtasks.exe', CommandLine: 'schtasks.exe /create /tn sync /tr "C:\Users\Public\s.bat" /sc minute /mo 15', ParentImage: 'C:\Windows\System32\cmd.exe'}
+no_match:
+  - name: task running from Program Files
+    event: {Image: 'C:\Windows\System32\schtasks.exe', CommandLine: 'schtasks /Create /SC DAILY /TN Backup /TR "C:\Program Files\Backup\run.exe"', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: querying tasks
+    event: {Image: 'C:\Windows\System32\schtasks.exe', CommandLine: 'schtasks /Query /FO LIST', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: deleting a task that lived in Temp
+    event: {Image: 'C:\Windows\System32\schtasks.exe', CommandLine: 'schtasks /Delete /TN "C:\Temp\old" /F', ParentImage: 'C:\Windows\System32\cmd.exe'}

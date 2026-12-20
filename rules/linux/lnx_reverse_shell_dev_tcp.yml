@@ -1,0 +1,29 @@
+title: Shell Opens a /dev/tcp Network Redirection
+id: 070936ae-c8b8-4e06-b9a3-2ba29a104908
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects a shell command line that uses the bash /dev/tcp or /dev/udp pseudo-device.
+  Interactive reverse shells are commonly built this way without any extra tooling.
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_shell:
+    Image|endswith:
+      - /bash
+      - /sh
+      - /dash
+      - /zsh
+  selection_redirect:
+    CommandLine|contains:
+      - /dev/tcp/
+      - /dev/udp/
+  condition: selection_shell and selection_redirect
+falsepositives:
+  - Health-check scripts that test a port with bash /dev/tcp
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.004

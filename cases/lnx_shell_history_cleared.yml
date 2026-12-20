@@ -1,0 +1,19 @@
+rule: b5bc7f8f-1288-4cbb-9a74-5374276f4d4c
+match:
+  - name: history cleared
+    event: {Image: /usr/bin/bash, CommandLine: 'bash -c "history -c && exit"', User: bob}
+  - name: history file removed
+    event: {Image: /usr/bin/rm, CommandLine: 'rm -f /home/bob/.bash_history', User: bob}
+  - name: history file linked to /dev/null
+    event: {Image: /usr/bin/ln, CommandLine: 'ln -sf /dev/null /root/.zsh_history', User: root}
+  - name: history switched off through the environment
+    event: {Image: /bin/sh, CommandLine: 'sh -c "export HISTSIZE=0; ./run"', User: app}
+no_match:
+  - name: reading the history file
+    event: {Image: /usr/bin/tail, CommandLine: 'tail -n 20 /home/bob/.bash_history', User: bob}
+  - name: removing an unrelated file
+    event: {Image: /usr/bin/rm, CommandLine: 'rm -f /tmp/build.log', User: bob}
+  - name: link to /dev/null for a log file
+    event: {Image: /usr/bin/ln, CommandLine: 'ln -sf /dev/null /var/log/app/debug.log', User: root}
+  - name: a larger history size
+    event: {Image: /bin/sh, CommandLine: 'sh -c "export HISTSIZE=5000"', User: bob}

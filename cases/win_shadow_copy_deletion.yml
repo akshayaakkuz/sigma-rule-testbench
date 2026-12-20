@@ -1,0 +1,15 @@
+rule: de8f77d4-5182-458c-8675-70f4fe93fe0f
+match:
+  - name: vssadmin delete all
+    event: {Image: 'C:\Windows\System32\vssadmin.exe', CommandLine: 'vssadmin.exe Delete Shadows /All /Quiet', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: wmic shadowcopy delete
+    event: {Image: 'C:\Windows\System32\wbem\WMIC.exe', CommandLine: 'wmic shadowcopy delete', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: wbadmin delete catalog
+    event: {Image: 'C:\Windows\System32\wbadmin.exe', CommandLine: 'wbadmin delete catalog -quiet', ParentImage: 'C:\Windows\System32\cmd.exe'}
+no_match:
+  - name: listing shadow copies
+    event: {Image: 'C:\Windows\System32\vssadmin.exe', CommandLine: 'vssadmin list shadows', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: wmic used for something else
+    event: {Image: 'C:\Windows\System32\wbem\WMIC.exe', CommandLine: 'wmic os get caption', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: starting a backup
+    event: {Image: 'C:\Windows\System32\wbadmin.exe', CommandLine: 'wbadmin start backup -backupTarget:E: -include:C:', ParentImage: 'C:\Windows\System32\svchost.exe'}

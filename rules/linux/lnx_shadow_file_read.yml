@@ -1,0 +1,33 @@
+title: /etc/shadow Accessed With a File Tool
+id: 9cd17371-f821-4245-827c-450b80b329cd
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects common file tools being pointed at /etc/shadow or its backup. Reading the
+  password hashes is a first step towards offline cracking.
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_tool:
+    Image|endswith:
+      - /cat
+      - /less
+      - /more
+      - /head
+      - /tail
+      - /cp
+      - /scp
+      - /base64
+      - /xxd
+      - /unshadow
+  selection_file:
+    CommandLine|re: '/etc/shadow-?(\s|$)'
+  condition: selection_tool and selection_file
+falsepositives:
+  - Backup scripts and administrators checking an account entry
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1003.008

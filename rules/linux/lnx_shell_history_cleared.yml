@@ -1,0 +1,39 @@
+title: Shell Command History Cleared or Disabled
+id: b5bc7f8f-1288-4cbb-9a74-5374276f4d4c
+status: experimental
+author: Akshaya Suresh
+date: 2026-12-19
+description: >
+  Detects commands that wipe or switch off shell history: clearing it, pointing the
+  history file at /dev/null, or deleting the history file.
+logsource:
+  product: linux
+  category: process_creation
+detection:
+  selection_builtin:
+    CommandLine|contains:
+      - 'history -c'
+      - 'unset HISTFILE'
+      - 'HISTFILE=/dev/null'
+      - 'HISTSIZE=0'
+      - 'HISTFILESIZE=0'
+  selection_delete:
+    Image|endswith:
+      - /rm
+      - /shred
+      - /truncate
+    CommandLine|contains:
+      - .bash_history
+      - .zsh_history
+  selection_link:
+    CommandLine|contains|all:
+      - 'ln '
+      - /dev/null
+      - _history
+  condition: 1 of selection_*
+falsepositives:
+  - Privacy-minded users, image build scripts that clean up before a snapshot
+level: medium
+tags:
+  - attack.defense_evasion
+  - attack.t1070.003

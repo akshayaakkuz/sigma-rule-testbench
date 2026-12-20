@@ -1,0 +1,17 @@
+rule: 8aeac00b-010b-4e58-b598-8cda0473f69c
+match:
+  - name: key appended with echo
+    event: {Image: /bin/sh, CommandLine: 'sh -c "echo ssh-ed25519 AAAAC3Nza attacker >> /root/.ssh/authorized_keys"', User: root}
+  - name: key written with tee
+    event: {Image: /usr/bin/bash, CommandLine: 'bash -c "cat /tmp/k.pub | tee -a /home/app/.ssh/authorized_keys"', User: app}
+  - name: file overwritten with a single redirect
+    event: {Image: /bin/sh, CommandLine: 'sh -c "cat /tmp/k.pub > ~/.ssh/authorized_keys"', User: app}
+no_match:
+  - name: reading the file
+    event: {Image: /usr/bin/cat, CommandLine: 'cat /home/app/.ssh/authorized_keys', User: app}
+  - name: fixing permissions
+    event: {Image: /usr/bin/chmod, CommandLine: 'chmod 600 /home/app/.ssh/authorized_keys', User: app}
+  - name: ssh-copy-id helper
+    event: {Image: /usr/bin/ssh-copy-id, CommandLine: 'sh -c "cat >> .ssh/authorized_keys"', User: alice}
+  - name: appending to another file
+    event: {Image: /bin/sh, CommandLine: 'sh -c "echo done >> /var/log/deploy.log"', User: app}

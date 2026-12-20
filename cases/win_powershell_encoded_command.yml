@@ -1,0 +1,13 @@
+rule: 0cb6c649-c26c-4b73-a883-e172c2f4ff37
+match:
+  - name: short -enc form
+    event: {Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell.exe -NoP -W Hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: full parameter name, mixed case, pwsh
+    event: {Image: 'C:\Program Files\PowerShell\7\pwsh.exe', CommandLine: 'pwsh -EncodedCommand VwByAGkAdABlAC0ASABvAHMAdAAgACIAaABlAGwAbABvACAAdwBvAHIAbABkACIAOwAgAGUAeABpAHQA', ParentImage: 'C:\Windows\explorer.exe'}
+no_match:
+  - name: running a script file
+    event: {Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell.exe -ExecutionPolicy RemoteSigned -File C:\Scripts\backup.ps1', ParentImage: 'C:\Windows\System32\svchost.exe'}
+  - name: -e followed by a short word, not Base64 payload
+    event: {Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe', CommandLine: 'powershell.exe -Command Get-Service -e Running', ParentImage: 'C:\Windows\System32\cmd.exe'}
+  - name: encoded-looking argument given to another program
+    event: {Image: 'C:\Tools\decoder.exe', CommandLine: 'decoder.exe -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkA', ParentImage: 'C:\Windows\System32\cmd.exe'}

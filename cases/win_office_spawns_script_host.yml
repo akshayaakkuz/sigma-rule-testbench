@@ -1,0 +1,13 @@
+rule: 7a96ff37-c6f2-4362-a576-0bb460c2056d
+match:
+  - name: Word starts cmd
+    event: {Image: 'C:\Windows\System32\cmd.exe', CommandLine: 'cmd.exe /c whoami', ParentImage: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE'}
+  - name: Excel starts mshta
+    event: {Image: 'C:\Windows\System32\mshta.exe', CommandLine: 'mshta.exe C:\Users\bob\AppData\Local\Temp\a.hta', ParentImage: 'C:\Program Files\Microsoft Office\root\Office16\EXCEL.EXE'}
+no_match:
+  - name: Explorer starts cmd
+    event: {Image: 'C:\Windows\System32\cmd.exe', CommandLine: 'cmd.exe', ParentImage: 'C:\Windows\explorer.exe'}
+  - name: Word starts the print spooler helper
+    event: {Image: 'C:\Windows\System32\splwow64.exe', CommandLine: 'splwow64.exe 12288', ParentImage: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE'}
+  - name: parent only resembles an Office binary name
+    event: {Image: 'C:\Windows\System32\cmd.exe', CommandLine: 'cmd.exe /c build.bat', ParentImage: 'C:\Tools\notexcel.exe'}

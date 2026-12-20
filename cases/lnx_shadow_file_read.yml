@@ -1,0 +1,17 @@
+rule: 9cd17371-f821-4245-827c-450b80b329cd
+match:
+  - name: cat shadow
+    event: {Image: /usr/bin/cat, CommandLine: 'cat /etc/shadow', User: root}
+  - name: copy the backup file out
+    event: {Image: /usr/bin/cp, CommandLine: 'cp /etc/shadow- /tmp/.s', User: root}
+  - name: unshadow for cracking
+    event: {Image: /usr/sbin/unshadow, CommandLine: 'unshadow /etc/passwd /etc/shadow', User: root}
+no_match:
+  - name: reading passwd only
+    event: {Image: /usr/bin/cat, CommandLine: 'cat /etc/passwd', User: bob}
+  - name: passwd tool changing a password
+    event: {Image: /usr/bin/passwd, CommandLine: 'passwd bob', User: root}
+  - name: a different file that starts with the same path
+    event: {Image: /usr/bin/cat, CommandLine: 'cat /etc/shadow-maint/README', User: root}
+  - name: listing permissions
+    event: {Image: /usr/bin/ls, CommandLine: 'ls -l /etc/shadow', User: bob}
